@@ -4,41 +4,103 @@
 # Level: Beginner
 
 import sys
+import json
+import os
 from datetime import datetime
 
-print ("============ Welcome to Car Rental System =============")
+# Files configurations
 
-# ---------------- Car Rental System----------------  
+CARS_FILE = "cars.json"
+BOOKING_FILE = "car_booking.json"
+HISTORY_FILE = "car_booking_history.json"
+RECEIPTS_DIR = "car_receipts"
 
-cars = [
-{"Car ID":101,"Brand":"Toyota","Model":"Corolla","Category":"Sedan","Price Per Day":5000,"Status":"Available"},
-{"Car ID":102,"Brand":"Honda","Model":"Civic","Category":"Sedan","Price Per Day":5500,"Status":"Available"},
-{"Car ID":103,"Brand":"Suzuki","Model":"Alto","Category":"Hatchback","Price Per Day":2500,"Status":"Available"},
-{"Car ID":104,"Brand":"Suzuki","Model":"Swift","Category":"Hatchback","Price Per Day":3500,"Status":"Available"},
-{"Car ID":105,"Brand":"Toyota","Model":"Yaris","Category":"Sedan","Price Per Day":4800,"Status":"Available"},
-{"Car ID":106,"Brand":"Honda","Model":"City","Category":"Sedan","Price Per Day":5200,"Status":"Available"},
-{"Car ID":107,"Brand":"Hyundai","Model":"Elantra","Category":"Sedan","Price Per Day":6000,"Status":"Available"},
-{"Car ID":108,"Brand":"KIA","Model":"Sportage","Category":"SUV","Price Per Day":9000,"Status":"Available"},
-{"Car ID":109,"Brand":"Hyundai","Model":"Tucson","Category":"SUV","Price Per Day":9500,"Status":"Available"},
-{"Car ID":110,"Brand":"Toyota","Model":"Fortuner","Category":"SUV","Price Per Day":15000,"Status":"Available"},
-{"Car ID":111,"Brand":"Toyota","Model":"Hilux","Category":"Pickup","Price Per Day":14000,"Status":"Available"},
-{"Car ID":112,"Brand":"Isuzu","Model":"D-Max","Category":"Pickup","Price Per Day":13500,"Status":"Available"},
-{"Car ID":113,"Brand":"MG","Model":"HS","Category":"SUV","Price Per Day":10000,"Status":"Available"},
-{"Car ID":114,"Brand":"KIA","Model":"Picanto","Category":"Hatchback","Price Per Day":3200,"Status":"Available"},
-{"Car ID":115,"Brand":"Suzuki","Model":"Wagon R","Category":"Hatchback","Price Per Day":2800,"Status":"Available"},
-{"Car ID":116,"Brand":"Honda","Model":"BR-V","Category":"SUV","Price Per Day":8500,"Status":"Available"},
-{"Car ID":117,"Brand":"Toyota","Model":"Camry","Category":"Luxury","Price Per Day":12000,"Status":"Available"},
-{"Car ID":118,"Brand":"BMW","Model":"320i","Category":"Luxury","Price Per Day":25000,"Status":"Available"},
-{"Car ID":119,"Brand":"Mercedes","Model":"C200","Category":"Luxury","Price Per Day":28000,"Status":"Available"},
-{"Car ID":120,"Brand":"Audi","Model":"A4","Category":"Luxury","Price Per Day":27000,"Status":"Available"},
-{"Car ID":121,"Brand":"Toyota","Model":"Land Cruiser","Category":"SUV","Price Per Day":30000,"Status":"Available"},
-{"Car ID":122,"Brand":"Hyundai","Model":"Sonata","Category":"Sedan","Price Per Day":7000,"Status":"Available"},
-{"Car ID":123,"Brand":"Nissan","Model":"Dayz","Category":"Hatchback","Price Per Day":2600,"Status":"Available"},
-{"Car ID":124,"Brand":"Changan","Model":"Alsvin","Category":"Sedan","Price Per Day":4500,"Status":"Available"},
-{"Car ID":125,"Brand":"DFSK","Model":"Glory 580","Category":"SUV","Price Per Day":8800,"Status":"Available"}
+# Ensure receipts directory exists
+
+if not os.path.exists(RECEIPTS_DIR):
+    os.makedirs(RECEIPTS_DIR)
+
+print("============ Welcome to Car Rental System =============")
+
+# Initial hardcoded data if file doesn't exist
+
+default_cars = [
+    {"Car ID":101,"Brand":"Toyota","Model":"Corolla","Category":"Sedan","Price Per Day":5000,"Status":"Available"},
+    {"Car ID":102,"Brand":"Honda","Model":"Civic","Category":"Sedan","Price Per Day":5500,"Status":"Available"},
+    {"Car ID":103,"Brand":"Suzuki","Model":"Alto","Category":"Hatchback","Price Per Day":2500,"Status":"Available"},
+    {"Car ID":104,"Brand":"Suzuki","Model":"Swift","Category":"Hatchback","Price Per Day":3500,"Status":"Available"},
+    {"Car ID":105,"Brand":"Toyota","Model":"Yaris","Category":"Sedan","Price Per Day":4800,"Status":"Available"},
+    {"Car ID":106,"Brand":"Honda","Model":"City","Category":"Sedan","Price Per Day":5200,"Status":"Available"},
+    {"Car ID":107,"Brand":"Hyundai","Model":"Elantra","Category":"Sedan","Price Per Day":6000,"Status":"Available"},
+    {"Car ID":108,"Brand":"KIA","Model":"Sportage","Category":"SUV","Price Per Day":9000,"Status":"Available"},
+    {"Car ID":109,"Brand":"Hyundai","Model":"Tucson","Category":"SUV","Price Per Day":9500,"Status":"Available"},
+    {"Car ID":110,"Brand":"Toyota","Model":"Fortuner","Category":"SUV","Price Per Day":15000,"Status":"Available"},
+    {"Car ID":111,"Brand":"Toyota","Model":"Hilux","Category":"Pickup","Price Per Day":14000,"Status":"Available"},
+    {"Car ID":112,"Brand":"Isuzu","Model":"D-Max","Category":"Pickup","Price Per Day":13500,"Status":"Available"},
+    {"Car ID":113,"Brand":"MG","Model":"HS","Category":"SUV","Price Per Day":10000,"Status":"Available"},
+    {"Car ID":114,"Brand":"KIA","Model":"Picanto","Category":"Hatchback","Price Per Day":3200,"Status":"Available"},
+    {"Car ID":115,"Brand":"Suzuki","Model":"Wagon R","Category":"Hatchback","Price Per Day":2800,"Status":"Available"},
+    {"Car ID":116,"Brand":"Honda","Model":"BR-V","Category":"SUV","Price Per Day":8500,"Status":"Available"},
+    {"Car ID":117,"Brand":"Toyota","Model":"Camry","Category":"Luxury","Price Per Day":12000,"Status":"Available"},
+    {"Car ID":118,"Brand":"BMW","Model":"320i","Category":"Luxury","Price Per Day":25000,"Status":"Available"},
+    {"Car ID":119,"Brand":"Mercedes","Model":"C200","Category":"Luxury","Price Per Day":28000,"Status":"Available"},
+    {"Car ID":120,"Brand":"Audi","Model":"A4","Category":"Luxury","Price Per Day":27000,"Status":"Available"},
+    {"Car ID":121,"Brand":"Toyota","Model":"Land Cruiser","Category":"SUV","Price Per Day":30000,"Status":"Available"},
+    {"Car ID":122,"Brand":"Hyundai","Model":"Sonata","Category":"Sedan","Price Per Day":7000,"Status":"Available"},
+    {"Car ID":123,"Brand":"Nissan","Model":"Dayz","Category":"Hatchback","Price Per Day":2600,"Status":"Available"},
+    {"Car ID":124,"Brand":"Changan","Model":"Alsvin","Category":"Sedan","Price Per Day":4500,"Status":"Available"},
+    {"Car ID":125,"Brand":"DFSK","Model":"Glory 580","Category":"SUV","Price Per Day":8800,"Status":"Available"}
 ]
 
-booking = []
+# JSON Data Persistence Handlers
+def load_data():
+    global cars, booking
+    # Load Cars
+    if os.path.exists(CARS_FILE):
+        with open(CARS_FILE, "r") as f:
+            cars = json.load(f)
+    else:
+        cars = default_cars
+        save_cars()
+        
+    # Load Active Bookings
+    if os.path.exists(BOOKING_FILE):
+        with open(BOOKING_FILE, "r") as f:
+            booking = json.load(f)
+    else:
+        booking = []
+
+def save_cars():
+    with open(CARS_FILE, "w") as f:
+        json.dump(cars, f, indent=6)
+
+def save_booking():
+    with open(BOOKING_FILE, "w") as f:
+        json.dump(booking, f, indent=6)
+
+def get_next_receipt_number():
+    if not os.path.exists(HISTORY_FILE):
+        return 1001
+    try:
+        with open(HISTORY_FILE, "r") as f:
+            history = json.load(f)
+            if history:
+                return history[-1].get("Receipt No", 1000) + 1
+    except Exception:
+        pass
+    return 1001
+
+def save_to_history(records):
+    history = []
+    if os.path.exists(HISTORY_FILE):
+        try:
+            with open(HISTORY_FILE, "r") as f:
+                history = json.load(f)
+        except Exception:
+            pass
+    history.extend(records)
+    with open(HISTORY_FILE, "w") as f:
+        json.dump(history, f, indent=6)
 
 def format_currency(amount):
     return f"Rs. {amount}"
@@ -124,7 +186,6 @@ def search_car():
                 ))
             print("="*100)
             return
-
 
         if search_choice == "3":
             search_car_brand = input("Enter the Car Brand to search: ").strip()
@@ -220,6 +281,9 @@ def rent_car():
 
     booking.append(booking_record)
     car["Status"] = "Booked"
+    
+    save_cars()
+    save_booking()
 
     print()
     print("------------------------------------------------ Booking Details -----------------------------------------------")
@@ -307,7 +371,6 @@ def update_booking():
         "Car ID", "Car Model", "Car Category", "Price Per Day", "Pickup Date", "Return Date", "Days"))
     print("=" * 120)
 
-    # Show the selected booking only
     rec = booking_record
     print("{:<10} {:<20} {:<20} {:<20} {:<18} {:<18} {:>6}".format(
         rec.get("Car ID", ""),
@@ -353,7 +416,6 @@ def update_booking():
         print(f"Booking dates updated for Car {booking_record['Car ID']}. New days: {days}.")
 
     elif choice == "2":
-        # Show available cars
         available_cars = [c for c in cars if c.get("Status", "").lower() == "available"]
         if not available_cars:
             print("No available cars to change to.")
@@ -408,6 +470,8 @@ def update_booking():
         return
 
     booking[booking_index] = booking_record
+    save_cars()
+    save_booking()
 
 def cancel_booking():
     global booking, cars
@@ -428,7 +492,7 @@ def cancel_booking():
     if booking_index is None:
         print("No booking found for that Car ID.")
         return
-    # Show booking details and ask for confirmation before cancelling
+
     rec = booking[booking_index]
     print()
     print("-------------------------------------------- Cancel Booking - Confirm -------------------------------------------")
@@ -453,11 +517,13 @@ def cancel_booking():
         print("Cancellation aborted. Booking remains unchanged.")
         return
 
-    # perform cancellation
     record = booking.pop(booking_index)
     car = next((c for c in cars if c["Car ID"] == car_id), None)
     if car:
         car["Status"] = "Available"
+
+    save_cars()
+    save_booking()
 
     print()
     print("----------------------------------------------- Booking cancelled: -----------------------------------------------")
@@ -494,18 +560,17 @@ def calculate_bill():
     except Exception:
         inp = ""
 
-    # ---- Bill for a single Car ----
     if inp != "":
         try:
             car_id = int(inp)
         except ValueError:
             print("Invalid Car ID input.")
-            return
+            return 0
 
         record = next((r for r in booking if r["Car ID"] == car_id), None)
         if not record:
             print("No booking found for that Car ID.")
-            return
+            return 0
 
         print()
         print("=" * 120)
@@ -528,7 +593,6 @@ def calculate_bill():
         print("=" * 120)
         return record.get("Total Price", 0)
 
-    # ---- Bill for all bookings ----
     print()
     print("=" * 120)
     print("------------------------------------------------ Bill Details (All Bookings) -----------------------------------------------")
@@ -563,10 +627,20 @@ def return_car():
         print("="*120)
         print("---------------------------------------------------- No Booking! ----------------------------------------------------")
         print("="*120)
-        return 0
+        return
 
     inp = input("Enter Car ID to return car (or press Enter to return all cars): ").strip()
 
+    # Get customer metadata for professional receipt execution
+    cust_name = input("Enter customer name (leave blank for 'Guest'): ").strip()
+    if not cust_name:
+        cust_name = "Guest"
+    cust_phone = input("Enter customer phone (optional): ").strip()
+    if not cust_phone:
+        cust_phone = "N/A"
+
+    checkout_items = []
+    
     # ---------------- Single Car return ----------------
     if inp != "":
         try:
@@ -580,94 +654,77 @@ def return_car():
             print("No booking found for that Car ID.")
             return
 
-        record = booking[booking_index]
+        record = booking.pop(booking_index)
+        checkout_items.append(record)
 
-        print()
-        print("=" * 120)
-        print("----------------------------------------------------- Final Bill ----------------------------------------------------")
-        print("{:<10} {:<20} {:<20} {:<20} {:<18} {:<18} {:>6}".format(
-            "Car ID", "Car Model", "Car Category", "Price Per Day", "Pickup Date", "Return Date", "Days"))
-        print("=" * 120)
-        print("{:<10} {:<20} {:<20} {:<20} {:<18} {:<18} {:>6}".format(
-            record.get("Car ID", ""),
-            record.get("Car Model", ""),
-            record.get("Car Category", ""),
-            format_currency(record.get("Price Per Day", 0)),
-            record.get("Pickup Date", ""),
-            record.get("Return Date", ""),
-            record.get("Days", 0)
-        ))
-        print("-" * 120)
-        print("{:>65}".format("Total: " + format_currency(record.get("Total Price", 0))))
-        print("=" * 120)
-
-        confirm = input("Proceed to return car? (Y/N): ").strip().lower()
-        if confirm != "y":
-            print("Return car cancelled.")
-            return
-
-        # Free the Car
         car = next((c for c in cars if c["Car ID"] == car_id), None)
         if car:
             car["Status"] = "Available"
 
-        # Remove booking record
-        booking.pop(booking_index)
+    # ---------------- Return all ----------------
+    else:
+        while booking:
+            record = booking.pop(0)
+            checkout_items.append(record)
+            car = next((c for c in cars if c["Car ID"] == record["Car ID"]), None)
+            if car:
+                car["Status"] = "Available"
 
-        print()
-        print("================================= RECEIPT =================================")
-        print("Thank you for your booking!")
-        print(f"Car {car_id} returned successfully.")
-        print("{:>65}".format("Paid: " + format_currency(record.get("Total Price", 0))))
-        print("=============================================================================")
-        return
+    # Save structural logs state
+    save_cars()
+    save_booking()
 
-    # ---------------- return_car all ----------------
-    print()
-    print("=" * 120)
-    print("-------------------------------------------- Final Bill (All Bookings) -----------------------------------------------")
-    print("=" * 120)
-    print("{:<10} {:<16} {:<16} {:<16} {:<14} {:<14} {:>6} {:>14}".format(
-        "Car ID", "Model", "Category", "Price/Day", "Pickup Date", "Return Date", "Days", "Total"))
-    print("=" * 120)
+    # Build and dynamic parse structural invoice receipts
+    receipt_no = get_next_receipt_number()
+    current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    grand_total = sum(item["Total Price"] for item in checkout_items)
 
-    total_amount = 0
-    for record in booking:
-        print("{:<10} {:<16} {:<16} {:<16} {:<14} {:<14} {:>6} {:>14}".format(
-            record.get("Car ID", ""),
-            record.get("Car Model", ""),
-            record.get("Car Category", ""),
-            format_currency(record.get("Price Per Day", 0)),
-            record.get("Pickup Date", ""),
-            record.get("Return Date", ""),
-            record.get("Days", 0),
-            format_currency(record.get("Total Price", 0))
-        ))
-        total_amount += record.get("Total Price", 0)
+    # Generate layout standard template string mapping data
+    receipt_str = "=" * 60 + "\n"
+    receipt_str += f"{'Car Rental System - RECEIPT':^60}\n"
+    receipt_str += "=" * 60 + "\n\n"
+    receipt_str += f"Receipt No    : {receipt_no}\n"
+    receipt_str += f"Customer Name : {cust_name}\n"
+    receipt_str += f"Phone         : {cust_phone}\n"
+    receipt_str += f"Date & Time   : {current_time}\n\n"
+    receipt_str += "-" * 60 + "\n"
+    receipt_str += "{:<10} {:<12} {:<12} {:>8} {:>14}\n".format("Car ID", "Model", "Price/Day", "Days", "Subtotal")
+    receipt_str += "-" * 60 + "\n"
 
-    print("-" * 120)
-    print("{:>65}".format("Grand Total: " + format_currency(total_amount)))
-    print("=" * 120)
+    for item in checkout_items:
+        receipt_str += "{:<10} {:<12} {:<12} {:>8} {:>14}\n".format(
+            item["Car ID"],
+            item["Car Model"],
+            f"Rs. {item['Price Per Day']}",
+            item["Days"],
+            f"Rs. {item['Total Price']}"
+        )
+        receipt_str += f"   Dates: {item['Pickup Date']} to {item['Return Date']}\n"
 
-    confirm = input("Proceed to return all cars? (Y/N): ").strip().lower()
-    if confirm != "y":
-        print("Return car cancelled.")
-        return
+    receipt_str += "-" * 60 + "\n"
+    receipt_str += f"{'Grand Total:':>40} Rs. {grand_total:>12}\n"
+    receipt_str += "=" * 60 + "\n"
 
-    # Free all booked cars
-    for record in booking:
-        car = next((c for c in cars if c["Car ID"] == record["Car ID"]), None)
-        if car:
-            car["Status"] = "Available"
+    # Print structural output to terminal console interface
+    print(receipt_str)
 
-    booking.clear()
+    # Persistent log system record mapping history
+    history_records = []
+    for item in checkout_items:
+        hist_entry = item.copy()
+        hist_entry["Receipt No"] = receipt_no
+        hist_entry["Customer Name"] = cust_name
+        hist_entry["Phone"] = cust_phone
+        hist_entry["Checkout Time"] = current_time
+        history_records.append(hist_entry)
+    save_to_history(history_records)
 
-    print()
-    print("================================= RECEIPT =================================")
-    print("Thank you for your booking!")
-    print("All cars returned successfully.")
-    print("{:>65}".format("Paid: " + format_currency(total_amount)))
-    print("=============================================================================")
+    # Write explicit structural bill asset files directly
+    receipt_filename = f"{RECEIPTS_DIR}/receipt_{receipt_no}.txt"
+    with open(receipt_filename, "w") as f:
+        f.write(receipt_str)
+        
+    print(f"Receipt successfully saved to {receipt_filename}")
 
 def exit_system():
     print("Thank you for Rent Cars from Us!")
@@ -676,8 +733,10 @@ def exit_system():
     input("Press Enter to close window!")
     sys.exit()
 
-while True:
+# System initial entry data loaders execution mapping
+load_data()
 
+while True:
     print()
     print("=============== Select the Option (0-8) ===============")
     print("1. View Cars")
