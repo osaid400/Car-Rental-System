@@ -98,9 +98,18 @@ class CarRentalManager:
 
     def load_cars(self):
         if os.path.exists(self.cars_file):
-            with open(self.cars_file, "r") as file: 
-                data = json.load(file)
-            self.cars = [self._normalize_car(c) for c in data]
+            try:
+                with open(self.cars_file, "r", encoding="utf-8") as file:
+                    try:
+                        data = json.load(file)
+                    except json.JSONDecodeError:
+                        print(f"Warning: {self.cars_file} is corrupt or not valid JSON. Resetting cars list.")
+                        data = []
+                self.cars = [self._normalize_car(c) for c in data]
+            except Exception as e:
+                print(f"Error reading {self.cars_file}: {e}")
+                self.cars = []
+                self.save_cars()
         else:
             self.cars = []
             self.save_cars()
@@ -111,8 +120,16 @@ class CarRentalManager:
 
     def load_booking(self):
         if os.path.exists(self.booking_file):
-            with open(self.booking_file, "r") as file:
-                self.booking = json.load(file)
+            try:
+                with open(self.booking_file, "r", encoding="utf-8") as file:
+                    try:
+                        self.booking = json.load(file)
+                    except json.JSONDecodeError:
+                        print(f"Warning: {self.booking_file} is corrupt or not valid JSON. Resetting bookings.")
+                        self.booking = []
+            except Exception as e:
+                print(f"Error reading {self.booking_file}: {e}")
+                self.booking = []
         else:
             self.booking = []
 
@@ -122,8 +139,16 @@ class CarRentalManager:
 
     def load_booking_history(self):
         if os.path.exists(self.history_file):
-            with open(self.history_file, "r") as file:
-                self.booking_history = json.load(file)
+            try:
+                with open(self.history_file, "r", encoding="utf-8") as file:
+                    try:
+                        self.booking_history = json.load(file)
+                    except json.JSONDecodeError:
+                        print(f"Warning: {self.history_file} is corrupt or not valid JSON. Resetting booking history.")
+                        self.booking_history = []
+            except Exception as e:
+                print(f"Error reading {self.history_file}: {e}")
+                self.booking_history = []
         else:
             self.booking_history = []
     
@@ -238,6 +263,9 @@ class CarRentalManager:
             model = input("Enter Model: ").strip()
             category = input("Enter Category: ").strip()
             price = float(input("Enter Price per Day: "))
+            if price < 0:
+                print("Price per day cannot be negative.")
+                return
             
             new_car = Car(car_id, brand, model, category, price)
             self.cars.append(new_car)
@@ -258,7 +286,11 @@ class CarRentalManager:
             car.category = input(f"Enter Category ({car.category}): ").strip() or car.category
             price_input = input(f"Enter Price per Day ({car.price_per_day}): ").strip()
             if price_input:
-                car.price_per_day = float(price_input)
+                new_price = float(price_input)
+                if new_price < 0:
+                    print("Price per day cannot be negative.")
+                    return
+                car.price_per_day = new_price
             self.save_cars()
             print("Car updated successfully!")
         except ValueError:
@@ -373,14 +405,12 @@ class CarRentalManager:
         return total_amount * 0.02
 
     def print_booking_summary(self, booking_list):
-        subtotal = 0
         print("=" * 130)
         print("{:<15} {:<24} {:<15} {:>18} {:>12} {:>15}".format("Car ID", "Car Model", "Car Category", "Price Per Day", "Days", "Subtotal"))
         print("=" * 130)
 
         for item in booking_list:
             car_subtotal = item["Price Per Day"] * item.get("Days", 1)
-            subtotal += car_subtotal
             print("{:<15} {:<24} {:<15} {:>18} {:>12} {:>15}".format(
                 item["Car ID"],
                 item["Car Model"],
@@ -390,15 +420,17 @@ class CarRentalManager:
                 self.format_currency(car_subtotal)
             ))
 
-        discounted_total, discount_rate = self.apply_discount(subtotal)
+        # Use shared compute_totals to avoid duplication
+        (subtotal,
+         discounted_total,
+         discount_rate,
+         total_with_gst,
+         gst_amount,
+         fuel_charges,
+         insurance_charges,
+         final_grand_total) = self.compute_totals(booking_list)
+        # restore discount amount for legacy printing
         discount_amount = subtotal - discounted_total
-        grand_total, gst_amount = self.calculate_gst(discounted_total)
-        fuel_charges = self.calculate_fuel_charges(discounted_total)
-        insurance_charges = self.calculate_insurance(discounted_total)
-        # Final grand total should include GST, fuel and insurance
-        final_grand_total = grand_total + fuel_charges + insurance_charges
-        # Include fuel and insurance into the final grand total
-        final_grand_total = grand_total + fuel_charges + insurance_charges
 
         print("=" * 130)
         print("{:<15} {:<24} {:<15} {:>18} {:>12} {:>15}".format("", "", "", "", "Subtotal:", self.format_currency(subtotal)))
@@ -572,6 +604,10 @@ class CarRentalManager:
             except ValueError:
                 print("Invalid date format. Please use DD-MM-YYYY.")
                 continue
+            today = datetime.now().date()
+            if pickup_date.date() < today:
+                print("Pickup date cannot be in the past. Please enter valid dates.")
+                continue
 
             days = (return_date - pickup_date).days
             if days <= 0:
@@ -655,6 +691,11 @@ class CarRentalManager:
                     return_date = datetime.strptime(return_date_str, date_format)
                 except ValueError:
                     print("Invalid date format. Please use DD-MM-YYYY.")
+                    continue
+
+                today = datetime.now().date()
+                if pickup_date.date() < today:
+                    print("Pickup date cannot be in the past. Please enter valid dates.")
                     continue
 
                 days = (return_date - pickup_date).days
@@ -779,6 +820,16 @@ class CarRentalManager:
     def _calculate_subtotal(self, booking_list):
         return sum(item["Price Per Day"] * item["Days"] for item in booking_list)
 
+    def compute_totals(self, booking_list):
+        """Compute subtotal, discounts, GST, fuel, insurance and final grand total."""
+        subtotal = self._calculate_subtotal(booking_list)
+        discounted_total, discount_rate = self.apply_discount(subtotal)
+        total_with_gst, gst_amount = self.calculate_gst(discounted_total)
+        fuel_charges = self.calculate_fuel_charges(discounted_total)
+        insurance_charges = self.calculate_insurance(discounted_total)
+        final_grand_total = total_with_gst + fuel_charges + insurance_charges
+        return (subtotal, discounted_total, discount_rate, total_with_gst, gst_amount, fuel_charges, insurance_charges, final_grand_total)
+
     def _generate_receipt_lines(self, receipt_no, name, phone, booking_list, subtotal, discounted_total, discount_rate, gst_amount, fuel_charges, insurance_charges, grand_total, payment):
         lines = []
         lines.append("=" * 85)
@@ -844,11 +895,14 @@ class CarRentalManager:
             print("=" * 50)
             return
 
-        subtotal = self._calculate_subtotal(self.booking)
-        discounted_total, discount_rate = self.apply_discount(subtotal)
-        self.final_grand_total, gst_amount = self.calculate_gst(discounted_total)
-        fuel_charges = self.calculate_fuel_charges(discounted_total)
-        insurance_charges = self.calculate_insurance(discounted_total)
+        (subtotal,
+         discounted_total,
+         discount_rate,
+         total_with_gst,
+         gst_amount,
+         fuel_charges,
+         insurance_charges,
+         final_grand_total) = self.compute_totals(self.booking)
 
         name = input("Enter customer name (leave blank for 'Guest'): ").strip() or "Guest"
         phone = input("Enter customer phone (optional): ").strip()
@@ -866,11 +920,11 @@ class CarRentalManager:
         bill_text = self._generate_receipt_lines(
             receipt_no, name, phone, self.booking, 
             subtotal, discounted_total, discount_rate, 
-            gst_amount, fuel_charges, insurance_charges, self.final_grand_total, payment
+            gst_amount, fuel_charges, insurance_charges, final_grand_total, payment
         )
     
         receipt_file = self._save_receipt_to_file(receipt_no, bill_text)
-        self._save_to_history(receipt_no, name, phone, self.booking, self.final_grand_total, payment)
+        self._save_to_history(receipt_no, name, phone, self.booking, final_grand_total, payment)
 
         self.booking.clear()
         self.save_booking()
