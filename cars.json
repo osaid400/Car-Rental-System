@@ -1,202 +1,202 @@
 [
-      {
-            "Car ID": 101,
-            "Brand": "Toyota",
-            "Model": "Corolla",
-            "Category": "Sedan",
-            "Price Per Day": 5000,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 102,
-            "Brand": "Honda",
-            "Model": "Civic",
-            "Category": "Sedan",
-            "Price Per Day": 5500,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 103,
-            "Brand": "Suzuki",
-            "Model": "Alto",
-            "Category": "Hatchback",
-            "Price Per Day": 2500,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 104,
-            "Brand": "Suzuki",
-            "Model": "Swift",
-            "Category": "Hatchback",
-            "Price Per Day": 3500,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 105,
-            "Brand": "Toyota",
-            "Model": "Yaris",
-            "Category": "Sedan",
-            "Price Per Day": 4800,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 106,
-            "Brand": "Honda",
-            "Model": "City",
-            "Category": "Sedan",
-            "Price Per Day": 5200,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 107,
-            "Brand": "Hyundai",
-            "Model": "Elantra",
-            "Category": "Sedan",
-            "Price Per Day": 6000,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 108,
-            "Brand": "KIA",
-            "Model": "Sportage",
-            "Category": "SUV",
-            "Price Per Day": 9000,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 109,
-            "Brand": "Hyundai",
-            "Model": "Tucson",
-            "Category": "SUV",
-            "Price Per Day": 9500,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 110,
-            "Brand": "Toyota",
-            "Model": "Fortuner",
-            "Category": "SUV",
-            "Price Per Day": 15000,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 111,
-            "Brand": "Toyota",
-            "Model": "Hilux",
-            "Category": "Pickup",
-            "Price Per Day": 14000,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 112,
-            "Brand": "Isuzu",
-            "Model": "D-Max",
-            "Category": "Pickup",
-            "Price Per Day": 13500,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 113,
-            "Brand": "MG",
-            "Model": "HS",
-            "Category": "SUV",
-            "Price Per Day": 10000,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 114,
-            "Brand": "KIA",
-            "Model": "Picanto",
-            "Category": "Hatchback",
-            "Price Per Day": 3200,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 115,
-            "Brand": "Suzuki",
-            "Model": "Wagon R",
-            "Category": "Hatchback",
-            "Price Per Day": 2800,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 116,
-            "Brand": "Honda",
-            "Model": "BR-V",
-            "Category": "SUV",
-            "Price Per Day": 8500,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 117,
-            "Brand": "Toyota",
-            "Model": "Camry",
-            "Category": "Luxury",
-            "Price Per Day": 12000,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 118,
-            "Brand": "BMW",
-            "Model": "320i",
-            "Category": "Luxury",
-            "Price Per Day": 25000,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 119,
-            "Brand": "Mercedes",
-            "Model": "C200",
-            "Category": "Luxury",
-            "Price Per Day": 28000,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 120,
-            "Brand": "Audi",
-            "Model": "A4",
-            "Category": "Luxury",
-            "Price Per Day": 27000,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 121,
-            "Brand": "Toyota",
-            "Model": "Land Cruiser",
-            "Category": "SUV",
-            "Price Per Day": 30000,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 122,
-            "Brand": "Hyundai",
-            "Model": "Sonata",
-            "Category": "Sedan",
-            "Price Per Day": 7000,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 123,
-            "Brand": "Nissan",
-            "Model": "Dayz",
-            "Category": "Hatchback",
-            "Price Per Day": 2600,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 124,
-            "Brand": "Changan",
-            "Model": "Alsvin",
-            "Category": "Sedan",
-            "Price Per Day": 4500,
-            "Status": "Available"
-      },
-      {
-            "Car ID": 125,
-            "Brand": "DFSK",
-            "Model": "Glory 580",
-            "Category": "SUV",
-            "Price Per Day": 8800,
-            "Status": "Available"
-      }
+    {
+        "Car ID": 101,
+        "Brand": "Toyota",
+        "Model": "Corolla",
+        "Category": "Sedan",
+        "Price Per Day": 5000.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 102,
+        "Brand": "Honda",
+        "Model": "Civic",
+        "Category": "Sedan",
+        "Price Per Day": 5500.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 103,
+        "Brand": "Suzuki",
+        "Model": "Alto",
+        "Category": "Hatchback",
+        "Price Per Day": 2500.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 104,
+        "Brand": "Suzuki",
+        "Model": "Swift",
+        "Category": "Hatchback",
+        "Price Per Day": 3500.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 105,
+        "Brand": "Toyota",
+        "Model": "Yaris",
+        "Category": "Sedan",
+        "Price Per Day": 4800.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 106,
+        "Brand": "Honda",
+        "Model": "City",
+        "Category": "Sedan",
+        "Price Per Day": 5200.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 107,
+        "Brand": "Hyundai",
+        "Model": "Elantra",
+        "Category": "Sedan",
+        "Price Per Day": 6000.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 108,
+        "Brand": "KIA",
+        "Model": "Sportage",
+        "Category": "SUV",
+        "Price Per Day": 9000.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 109,
+        "Brand": "Hyundai",
+        "Model": "Tucson",
+        "Category": "SUV",
+        "Price Per Day": 9500.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 110,
+        "Brand": "Toyota",
+        "Model": "Fortuner",
+        "Category": "SUV",
+        "Price Per Day": 15000.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 111,
+        "Brand": "Toyota",
+        "Model": "Hilux",
+        "Category": "Pickup",
+        "Price Per Day": 14000.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 112,
+        "Brand": "Isuzu",
+        "Model": "D-Max",
+        "Category": "Pickup",
+        "Price Per Day": 13500.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 113,
+        "Brand": "MG",
+        "Model": "HS",
+        "Category": "SUV",
+        "Price Per Day": 10000.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 114,
+        "Brand": "KIA",
+        "Model": "Picanto",
+        "Category": "Hatchback",
+        "Price Per Day": 3200.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 115,
+        "Brand": "Suzuki",
+        "Model": "Wagon R",
+        "Category": "Hatchback",
+        "Price Per Day": 2800.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 116,
+        "Brand": "Honda",
+        "Model": "BR-V",
+        "Category": "SUV",
+        "Price Per Day": 8500.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 117,
+        "Brand": "Toyota",
+        "Model": "Camry",
+        "Category": "Luxury",
+        "Price Per Day": 12000.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 118,
+        "Brand": "BMW",
+        "Model": "320i",
+        "Category": "Luxury",
+        "Price Per Day": 25000.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 119,
+        "Brand": "Mercedes",
+        "Model": "C200",
+        "Category": "Luxury",
+        "Price Per Day": 28000.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 120,
+        "Brand": "Audi",
+        "Model": "A4",
+        "Category": "Luxury",
+        "Price Per Day": 27000.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 121,
+        "Brand": "Toyota",
+        "Model": "Land Cruiser",
+        "Category": "SUV",
+        "Price Per Day": 30000.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 122,
+        "Brand": "Hyundai",
+        "Model": "Sonata",
+        "Category": "Sedan",
+        "Price Per Day": 7000.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 123,
+        "Brand": "Nissan",
+        "Model": "Dayz",
+        "Category": "Hatchback",
+        "Price Per Day": 2600.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 124,
+        "Brand": "Changan",
+        "Model": "Alsvin",
+        "Category": "Sedan",
+        "Price Per Day": 4500.0,
+        "Available": "Available"
+    },
+    {
+        "Car ID": 125,
+        "Brand": "DFSK",
+        "Model": "Glory 580",
+        "Category": "SUV",
+        "Price Per Day": 8500.0,
+        "Available": "Available"
+    }
 ]
